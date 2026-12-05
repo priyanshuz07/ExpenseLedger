@@ -1,0 +1,113 @@
+{% extends "ledger/base.html" %}
+{% load ledger_format %}
+{% block content %}
+    <section class="overview-banner" aria-labelledby="overview-title">
+        <div class="banner-pattern" aria-hidden="true"></div>
+        <div class="banner-copy">
+            <p class="overview-period">
+                {% include "ledger/icon.html" with name="calendar" %}
+                {% if month %}{{ month|date:"F Y" }}{% else %}All-time overview{% endif %}
+            </p>
+            <h1 id="overview-title">Your ledger</h1>
+        </div>
+        <a class="button button-lime" href="{% url 'ledger:transaction_add' %}">
+            {% include "ledger/icon.html" with name="plus" %} Add transaction
+        </a>
+    </section>
+
+    <section class="summary-grid" aria-label="Balance summary">
+        <article class="summary-card summary-balance">
+            <div class="summary-top">
+                <h2>Remaining balance</h2>
+                <span class="summary-icon">{% include "ledger/icon.html" with name="balance" %}</span>
+            </div>
+            <p class="summary-value">{{ balance|usd }}</p>
+        </article>
+        <article class="summary-card">
+            <div class="summary-top">
+                <h2>Total income</h2>
+                <span class="summary-icon income-icon">{% include "ledger/icon.html" with name="income" %}</span>
+            </div>
+            <p class="summary-value">{{ total_income|usd }}</p>
+        </article>
+        <article class="summary-card">
+            <div class="summary-top">
+                <h2>Total expenses</h2>
+                <span class="summary-icon expense-icon">{% include "ledger/icon.html" with name="expense" %}</span>
+            </div>
+            <p class="summary-value">{{ total_expenses|usd }}</p>
+        </article>
+    </section>
+
+    <section class="history-card" id="transactions" aria-labelledby="history-title">
+        <div class="history-header">
+            <h2 id="history-title">Transaction history</h2>
+            <form method="get" action="{% url 'ledger:dashboard' %}#transactions" class="period-form" data-month-filter>
+                <div class="period-select">
+                    {% include "ledger/icon.html" with name="calendar" %}
+                    <select name="month" aria-label="Filter transactions by month">
+                        <option value="">All months</option>
+                        {% for option in months %}
+                            <option value="{{ option|date:'Y-m' }}"{% if option == month %} selected{% endif %}>{{ option|date:"F Y" }}</option>
+                        {% endfor %}
+                    </select>
+                    {% include "ledger/icon.html" with name="chevron" %}
+                </div>
+                <button class="button button-secondary filter-submit" type="submit">Apply</button>
+            </form>
+        </div>
+        {% if transactions %}
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Transactions table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Transaction</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="amount-cell">Amount</th>
+                            <th scope="col" class="actions-cell"><span class="sr-only">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in transactions %}
+                            <tr>
+                                <td>
+                                    <div class="entry-name">
+                                        <span class="entry-icon {{ entry.kind }}-icon">{% include "ledger/icon.html" with name=entry.kind %}</span>
+                                        <span class="entry-description">{{ entry.description }}</span>
+                                    </div>
+                                </td>
+                                <td><span class="category-pill">{{ entry.get_category_display }}</span></td>
+                                <td class="entry-date"><time datetime="{{ entry.date|date:'Y-m-d' }}">{{ entry.date|date:"M j, Y" }}</time></td>
+                                <td class="amount-cell entry-amount {{ entry.kind }}-amount">
+                                    <span class="sr-only">{{ entry.get_kind_display }} </span>{% if entry.kind == "income" %}+{% else %}−{% endif %}{{ entry.amount|usd }}
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="row-actions">
+                                        <a class="icon-button" href="{% url 'ledger:transaction_edit' entry.pk %}" aria-label="Edit {{ entry.description }}" title="Edit transaction">
+                                            {% include "ledger/icon.html" with name="edit" %}
+                                        </a>
+                                        <a class="icon-button delete-icon" href="{% url 'ledger:transaction_delete' entry.pk %}" aria-label="Delete {{ entry.description }}" title="Delete transaction">
+                                            {% include "ledger/icon.html" with name="trash" %}
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">{% include "ledger/icon.html" with name="history" %}</span>
+                {% if month %}
+                    <h3>No transactions in {{ month|date:"F Y" }}</h3>
+                    <p>Choose another month to see more activity.</p>
+                {% else %}
+                    <h3>No transactions yet</h3>
+                    <p>Add your first income or expense to start your history.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

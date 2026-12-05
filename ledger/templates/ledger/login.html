@@ -1,0 +1,17 @@
+{% extends "ledger/auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block auth_form %}
+    <h1 id="auth-title">Sign in</h1>
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="field">{{ field.as_field_group }}</div>
+        {% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="button button-primary">
+            Sign in {% include "ledger/icon.html" with name="arrow" %}
+        </button>
+    </form>
+    <p class="auth-switch">New here? <a href="{% url 'ledger:register' %}">Create an account</a></p>
+{% endblock %}

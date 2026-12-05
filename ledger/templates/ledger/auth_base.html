@@ -1,0 +1,19 @@
+{% extends "ledger/base.html" %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+    <div class="auth-layout">
+        <div class="auth-banner">
+            <div class="banner-pattern" aria-hidden="true"></div>
+            <div class="auth-art" aria-hidden="true">
+                <div class="art-receipt">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="art-tile">{% include "ledger/icon.html" with name="balance" %}</div>
+            </div>
+            <h2>See where your<br>money goes.</h2>
+        </div>
+        <section class="auth-panel" aria-labelledby="auth-title">
+            {% block auth_form %}{% endblock %}
+        </section>
+    </div>
+{% endblock %}

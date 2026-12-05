@@ -1,0 +1,22 @@
+{% extends "ledger/base.html" %}
+{% load ledger_format %}
+{% block title %}Delete transaction{% endblock %}
+{% block main_class %}edit-main{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'ledger:dashboard' %}">
+        {% include "ledger/icon.html" with name="back" %} Back to overview
+    </a>
+    <section class="entry-panel" aria-labelledby="delete-title">
+        <span class="panel-icon danger-panel-icon">{% include "ledger/icon.html" with name="trash" %}</span>
+        <h1 id="delete-title">Delete transaction?</h1>
+        <p class="delete-detail">
+            <strong>{{ transaction.description }}</strong>
+            <span>{{ transaction.get_kind_display }} · {{ transaction.amount|usd }} · {{ transaction.date|date:"M j, Y" }}</span>
+        </p>
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <a class="button button-secondary" href="{% url 'ledger:dashboard' %}">Cancel</a>
+            <button type="submit" class="button button-danger">Delete transaction</button>
+        </form>
+    </section>
+{% endblock %}

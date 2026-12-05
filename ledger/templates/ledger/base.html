@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Overview{% endblock %} · ExpenseLedger</title>
+    <link rel="icon" href="{% static 'ledger/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'ledger/styles.css' %}">
+    <script src="{% static 'ledger/app.js' %}" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+        <div class="shell topbar-inner{% if user.is_authenticated %} topbar-signed-in{% endif %}">
+            <a class="brand" href="{% url 'ledger:dashboard' %}" aria-label="ExpenseLedger home">
+                <span class="brand-mark">{% include "ledger/icon.html" with name="brand" %}</span>
+                <span>Expense<span class="brand-accent">Ledger</span></span>
+            </a>
+            {% if user.is_authenticated %}
+                <nav class="navigation" aria-label="Main navigation">
+                    <a href="{% url 'ledger:dashboard' %}" data-overview-link{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+                        {% include "ledger/icon.html" with name="overview" %}Overview
+                    </a>
+                    <a href="{% url 'ledger:dashboard' %}#transactions" data-history-link>
+                        {% include "ledger/icon.html" with name="history" %}Transactions
+                    </a>
+                </nav>
+                <div class="account">
+                    <span class="avatar" aria-hidden="true">{{ user.get_short_name|default:user.username|slice:":1"|upper }}</span>
+                    <span class="account-name">{{ user.get_short_name|default:user.username }}</span>
+                    <form action="{% url 'ledger:logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="icon-button logout-button" aria-label="Log out" title="Log out">
+                            {% include "ledger/icon.html" with name="logout" %}
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+    <main id="main-content" class="shell {% block main_class %}main-content{% endblock %}">
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="notice">{% include "ledger/icon.html" with name="check" %}{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
